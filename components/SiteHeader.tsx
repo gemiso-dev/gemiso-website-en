@@ -52,15 +52,47 @@ export default function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
   const closeMenu = () => setMenuOpen(false);
 
-  // 데스크탑 폭(≥861px)으로 넓어지면 열려 있던 모바일 메뉴를 자동으로 닫는다.
+  /*
+   * 데스크탑 내비가 한 줄에 다 들어가는지 실측해, 넘치면 햄버거 메뉴로 전환한다(is-compact).
+   * 탭 이름은 nowrap이라 줄바꿈 대신 가로로 넘치고(scrollWidth > clientWidth),
+   * 그때 필요한 폭을 기억해 두었다가 그 폭 이상으로 넓어지면 다시 펼친다.
+   * ≤1200px은 globals.css가 측정 없이 바로 햄버거로 고정한다(첫 화면 깜빡임 방지).
+   */
+  const innerRef = useRef<HTMLDivElement | null>(null);
+  const neededWidth = useRef(0);
+  const [compact, setCompact] = useState(false);
   useEffect(() => {
-    const mq = window.matchMedia("(min-width: 861px)");
-    const onChange = (e: MediaQueryListEvent) => {
-      if (e.matches) setMenuOpen(false);
+    const inner = innerRef.current;
+    if (!inner) return;
+    const measure = () => {
+      setCompact((wasCompact) => {
+        if (wasCompact) return inner.clientWidth < neededWidth.current;
+        if (inner.scrollWidth > inner.clientWidth + 1) {
+          neededWidth.current = inner.scrollWidth;
+          return true;
+        }
+        return false;
+      });
     };
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(inner);
+    // 웹폰트가 늦게 로드되면 글자 폭이 바뀌므로 다시 잰다.
+    document.fonts?.ready.then(measure);
+    return () => ro.disconnect();
   }, []);
+
+  // 데스크탑 내비가 다시 보이는 상태(>1200px 이고 넘치지 않음)가 되면
+  // 열려 있던 모바일 메뉴를 자동으로 닫는다.
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1201px)");
+    const sync = () => {
+      if (mq.matches && !compact) setMenuOpen(false);
+    };
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, [compact]);
 
   // 모바일 메뉴가 열려 있는 동안 뒤 페이지 스크롤을 잠근다(스크롤바 이중 노출 방지).
   useEffect(() => {
@@ -111,10 +143,10 @@ export default function SiteHeader() {
           /* 홈은 히어로 위에 겹치도록 스크롤 전엔 투명 유지, 그 외 다크 페이지는
              겹칠 히어로 비주얼이 없으니 처음부터 배경을 채운다. */
           isDarkPage && !isHome ? " gem-header--dark-solid" : ""
-        }`}
+        }${compact ? " is-compact" : ""}`}
         id="top"
       >
-        <div className="gem-container gem-header__inner">
+        <div className="gem-container gem-header__inner" ref={innerRef}>
           <Link
             href="/"
             className="gem-logo"

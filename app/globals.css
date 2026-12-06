@@ -515,6 +515,41 @@ a:hover .gem-arrow-slide > span:nth-child(2) {
   border-radius: 0 0 8px 8px;
 }
 
+/* 솔루션 탭이 "Pro A/V" / "Broadcast" 둘로 나뉘며 탭이 늘어났다.
+   탭 이름·CTA는 절대 줄바꿈하지 않고(nowrap), 공간이 모자라면 줄어들지 않고 넘친다.
+   넘침은 SiteHeader가 실측해 .is-compact(햄버거 메뉴)로 전환한다.
+   ≤1200px은 측정 없이 바로 햄버거로 고정(다른 gem-hide-sm 요소의 860px 기준은 그대로). */
+.gem-header__inner > *,
+.gem-nav__item {
+  flex-shrink: 0;
+}
+.gem-nav__link,
+.gem-header__cta {
+  white-space: nowrap;
+}
+@media (max-width: 1440px) {
+  .gem-nav {
+    gap: 24px;
+    font-size: 15px;
+  }
+}
+.gem-header.is-compact .gem-nav,
+.gem-header.is-compact .gem-header__cta {
+  display: none !important;
+}
+.gem-header.is-compact .gem-menu-btn {
+  display: flex !important;
+}
+@media (max-width: 1200px) {
+  .gem-header .gem-nav,
+  .gem-header .gem-header__cta {
+    display: none !important;
+  }
+  .gem-header .gem-menu-btn {
+    display: flex !important;
+  }
+}
+
 .gem-header__actions {
   display: flex;
   align-items: center;

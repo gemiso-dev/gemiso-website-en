@@ -978,6 +978,30 @@ export const SOLUTION_NAV = VISIBLE_SOLUTIONS.map((s) => ({
   href: `/solutions/${s.id}/`,
 }));
 
+/**
+ * 헤더 내비게이션의 솔루션 탭 그룹(고객 요청 순서 그대로).
+ * ids에 있지만 SOLUTIONS에 없거나 hidden인 항목은 자동으로 빠진다 —
+ * 예: "vivid-cg"는 상세 데이터가 준비되면 SOLUTIONS에 추가하는 것만으로 메뉴에 나타난다.
+ */
+export const SOLUTION_NAV_GROUPS: { label: string; ids: string[] }[] = [
+  {
+    label: "Pro A/V Solutions",
+    ids: ["gemiso-live-studio", "vivid-cg", "stratos", "nexus"],
+  },
+  {
+    label: "Broadcast Solutions",
+    ids: ["maia", "proxima", "zodiac", "talos", "gemiso-radio-live"],
+  },
+];
+
+/** 그룹 하나의 드롭다운 링크 목록(그룹 ids 순서 유지). */
+export function solutionNavFor(ids: string[]) {
+  return ids.flatMap((id) => {
+    const link = SOLUTION_NAV.find((n) => n.href === `/solutions/${id}/`);
+    return link ? [link] : [];
+  });
+}
+
 /** 슬러그로 솔루션 하나를 찾는다(없으면 undefined). */
 export function getSolution(id: string): Solution | undefined {
   return SOLUTIONS.find((s) => s.id === id);
