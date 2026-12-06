@@ -3,7 +3,10 @@
  * 헤더·푸터 등 공통 레이아웃이 이 데이터를 공유한다.
  */
 
-import { SOLUTION_NAV } from "@/components/solutions-data";
+import {
+  SOLUTION_NAV_GROUPS,
+  solutionNavFor,
+} from "@/components/solutions-data";
 import { TECHNOLOGY_NAV } from "@/components/technology-data";
 
 export type NavItem = { label: string; href: string; children?: NavItem[] };
@@ -19,11 +22,11 @@ export const PRIMARY_NAV: NavItem[] = [
       { label: "Customers", href: "/customers/" },
     ],
   },
-  {
-    label: "Solutions",
-    href: SOLUTION_NAV[0].href,
-    children: SOLUTION_NAV,
-  },
+  // 솔루션은 "Pro A/V" / "Broadcast" 두 탭으로 나눈다(SOLUTION_NAV_GROUPS 순서).
+  ...SOLUTION_NAV_GROUPS.map((g) => {
+    const children = solutionNavFor(g.ids);
+    return { label: g.label, href: children[0].href, children };
+  }),
   {
     label: "Technology",
     href: "/technology/",
@@ -78,10 +81,11 @@ export const FOOTER_COLUMNS: { heading: string; links: NavItem[] }[] = [
       { label: "Customers", href: "/customers/" },
     ],
   },
-  {
-    heading: "Solutions",
-    links: SOLUTION_NAV,
-  },
+  // 헤더와 동일하게 "Pro A/V" / "Broadcast" 두 열로 나눈다.
+  ...SOLUTION_NAV_GROUPS.map((g) => ({
+    heading: g.label,
+    links: solutionNavFor(g.ids),
+  })),
   {
     heading: "Support",
     links: [
