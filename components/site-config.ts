@@ -9,7 +9,13 @@ import {
 } from "@/components/solutions-data";
 import { TECHNOLOGY_NAV } from "@/components/technology-data";
 
-export type NavItem = { label: string; href: string; children?: NavItem[] };
+export type NavItem = {
+  label: string;
+  href: string;
+  children?: NavItem[];
+  /** true면 링크 없이 "Coming soon" 배지와 함께 텍스트로만 표시한다(href 무시). */
+  comingSoon?: boolean;
+};
 
 export const PRIMARY_NAV: NavItem[] = [
   {

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { COMPANY, FOOTER_COLUMNS, asset } from "@/components/site-config";
+import ComingSoonBadge from "@/components/ComingSoonBadge";
 
 /** 공통 푸터 — 브랜드 + 링크 컬럼 + 회사정보 + 법적 고지. */
 export default function SiteFooter() {
@@ -26,11 +27,18 @@ export default function SiteFooter() {
               <div key={i}>
                 <div className="gem-footer__heading">{col.heading}</div>
                 <div className="gem-footer__links">
-                  {col.links.map((link, j) => (
-                    <Link key={j} href={link.href}>
-                      {link.label}
-                    </Link>
-                  ))}
+                  {col.links.map((link, j) =>
+                    link.comingSoon ? (
+                      <span key={j} className="is-soon" aria-disabled="true">
+                        {link.label}
+                        <ComingSoonBadge />
+                      </span>
+                    ) : (
+                      <Link key={j} href={link.href}>
+                        {link.label}
+                      </Link>
+                    ),
+                  )}
                 </div>
               </div>
             ))}

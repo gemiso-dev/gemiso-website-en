@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { PRIMARY_NAV, asset, type NavItem } from "@/components/site-config";
+import ComingSoonBadge from "@/components/ComingSoonBadge";
 
 /** 경로 정규화: 끝 슬래시 제거(루트 "/"는 유지). */
 const stripSlash = (s: string) => (s !== "/" && s.endsWith("/") ? s.slice(0, -1) : s);
@@ -32,7 +33,9 @@ const DARK_PATH_PREFIXES = [
  */
 function isNavActive(item: NavItem, pathname: string): boolean {
   const path = stripSlash(pathname || "/");
-  const hrefs = [item.href, ...(item.children?.map((c) => c.href) ?? [])];
+  // 출시 예정(comingSoon) 항목은 href가 비어 있어 모든 경로에 매칭되므로 제외한다.
+  const children = item.children?.filter((c) => !c.comingSoon) ?? [];
+  const hrefs = [item.href, ...children.map((c) => c.href)];
   return hrefs.some((h) => {
     const base = stripSlash(h);
     return base !== "/" && (path === base || path.startsWith(base + "/"));
@@ -202,7 +205,18 @@ export default function SiteHeader() {
                     role="menu"
                     aria-hidden={openIndex !== i}
                   >
-                    {item.children.map((child, j) => (
+                    {item.children.map((child, j) =>
+                      child.comingSoon ? (
+                        <span
+                          key={j}
+                          className="gem-nav__drop-link is-soon"
+                          role="menuitem"
+                          aria-disabled="true"
+                        >
+                          {child.label}
+                          <ComingSoonBadge />
+                        </span>
+                      ) : (
                       <Link
                         key={j}
                         href={child.href}
@@ -212,7 +226,8 @@ export default function SiteHeader() {
                       >
                         {child.label}
                       </Link>
-                    ))}
+                      ),
+                    )}
                   </div>
                 </div>
               ) : (
@@ -260,16 +275,27 @@ export default function SiteHeader() {
                 >
                   {item.label}
                 </Link>
-                {item.children?.map((child, j) => (
-                  <Link
-                    key={j}
-                    href={child.href}
-                    className="gem-mobile-menu__sub"
-                    onClick={closeMenu}
-                  >
-                    {child.label}
-                  </Link>
-                ))}
+                {item.children?.map((child, j) =>
+                  child.comingSoon ? (
+                    <span
+                      key={j}
+                      className="gem-mobile-menu__sub is-soon"
+                      aria-disabled="true"
+                    >
+                      {child.label}
+                      <ComingSoonBadge />
+                    </span>
+                  ) : (
+                    <Link
+                      key={j}
+                      href={child.href}
+                      className="gem-mobile-menu__sub"
+                      onClick={closeMenu}
+                    >
+                      {child.label}
+                    </Link>
+                  ),
+                )}
               </div>
             ))}
             <Link
