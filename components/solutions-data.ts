@@ -720,7 +720,8 @@ export const SOLUTIONS: Solution[] = [
     name: "Stratos",
     ko: "Content Archive",
     cat: "Content Management System · CMS",
-    short: "Archive",
+    // 고객 요청(2026-12-07): 메뉴 표기를 "Stratos · Media Asset Management"로.
+    short: "Media Asset Management",
     mock: "grid",
     image: "/assets/solutions/mymy.png",
     tagline: "The content you need, the moment you need it",
@@ -994,11 +995,23 @@ export const SOLUTION_NAV_GROUPS: { label: string; ids: string[] }[] = [
   },
 ];
 
+/**
+ * 출시 예정 솔루션 — 상세 페이지 없이 메뉴에 "Coming soon"으로만 노출한다(링크 없음).
+ * 상세 데이터를 SOLUTIONS에 추가하면 그쪽이 우선되므로, 그때 여기서 지우면 된다.
+ */
+export const COMING_SOON_SOLUTIONS: Record<string, { name: string; short: string }> = {
+  "vivid-cg": { name: "Vivid CG", short: "Character Generator" },
+};
+
 /** 그룹 하나의 드롭다운 링크 목록(그룹 ids 순서 유지). */
 export function solutionNavFor(ids: string[]) {
   return ids.flatMap((id) => {
     const link = SOLUTION_NAV.find((n) => n.href === `/solutions/${id}/`);
-    return link ? [link] : [];
+    if (link) return [link];
+    const soon = COMING_SOON_SOLUTIONS[id];
+    return soon
+      ? [{ label: `${soon.name} · ${soon.short}`, href: "", comingSoon: true }]
+      : [];
   });
 }
 

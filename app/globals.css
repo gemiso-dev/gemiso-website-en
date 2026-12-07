@@ -641,6 +641,35 @@ a:hover .gem-arrow-slide > span:nth-child(2) {
   font-size: 14px !important;
   color: var(--gem-muted);
 }
+/* 출시 예정(Coming soon) 항목 — 링크가 아닌 span이라 a 규칙을 그대로 맞춰 준다. */
+.gem-mobile-menu .is-soon {
+  padding: 13px 0;
+  border-bottom: 1px solid var(--gem-border);
+}
+.gem-nav__drop-link.is-soon,
+.gem-mobile-menu .is-soon,
+.gem-footer__links .is-soon {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: default;
+}
+.gem-nav__drop-link.is-soon:hover {
+  background: none;
+  color: var(--gem-muted);
+}
+.gem-soon-badge {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border: 1px solid var(--gem-accent);
+  border-radius: 999px;
+  color: var(--gem-accent);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
 .gem-mobile-menu__cta {
   margin-top: 14px;
   display: inline-flex;
