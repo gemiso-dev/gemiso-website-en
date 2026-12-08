@@ -965,6 +965,92 @@ export const SOLUTIONS: Solution[] = [
       },
     ],
   },
+  {
+    id: "vivid-cg",
+    code: "VIVID CG",
+    name: "Vivid CG",
+    ko: "Broadcast Graphics",
+    cat: "Web-Based Character Generator · CG",
+    short: "Character Generator",
+    mock: "grid",
+    image: "/assets/solutions/vivid-cg/main.jpg",
+    tagline: "Design and play out live graphics from your browser",
+    desc: "Vivid CG is a web-based program for designing and playing out titles, graphic overlays, and animations. It supports templates, automation, and external control, and integrates flexibly with popular live streaming software.",
+    trust: "Nothing to install — open VIVID on your server in a browser, with nothing to set up on the playout PC",
+    stats: [
+      { v: "123", k: "Built-in templates in 14 categories" },
+      { v: "Offline", k: "Playout needs no internet connection" },
+    ],
+    features: [
+      { t: "Browser-Based Design & Playout", d: "Open VIVID on your server in a web browser to design and play out graphics. There is nothing to install, including on the playout PC." },
+      { t: "Live Updating", d: "A real-time, two-way connection applies changes live and reports status back to the operator." },
+      { t: "Direct On-Air Control", d: "Take graphics to air and control them directly with VIVID Playout." },
+      { t: "Offline Playout", d: "Playout keeps working without a web connection." },
+      { t: "File-Based Workflows & Playlists", d: "Monitor, re-import, and update content as production requirements change." },
+      { t: "Template Library", d: "Start from 123 built-in templates across 14 categories, and save your own templates to your account for future use." },
+      { t: "External Control API", d: "Automation programs and scripts update fields and trigger playout through VIVID's REST API or the output address." },
+    ],
+    workflow: ["Project", "Editor", "Playout", "Output Address", "Export", "Import"],
+    specs: [
+      { k: "PLATFORM", v: "Web browser · No installation" },
+      { k: "GRAPHICS", v: "Titles · Graphic overlays · Animations" },
+      { k: "TEMPLATES", v: "123 built-in · 14 categories · Your own saved templates" },
+      { k: "CONTROL", v: "VIVID Playout · REST API · Output address key-value pairs" },
+      { k: "INTEGRATION", v: "Live streaming software · Automation systems" },
+      { k: "USE CASES", v: "Live shows · Sports · News · Automation" },
+    ],
+    detailsHeading: "Four capabilities, one Vivid CG",
+    details: [
+      {
+        code: "VIVID CG Library",
+        title: "Template Library",
+        sub: "Built-in Templates",
+        desc: "Pick a ready-made design and start a project from it, instead of building every graphic from a blank canvas.",
+        points: [
+          "123 built-in templates — organized into 14 categories, including news, sports, weather, election, emergency, church, and streaming.",
+          "Your own templates — the templates you create are saved to your account for future use.",
+        ],
+        image: "/assets/solutions/vivid-cg/library.jpg",
+        wideGap: true,
+      },
+      {
+        code: "VIVID CG Editor",
+        title: "Graphics Editor",
+        sub: "Design & Animation",
+        desc: "Build titles and overlays on a canvas in the browser, with layers and a timeline to control how each element appears and leaves.",
+        points: [
+          "Layered design — arrange text, shapes, images, tickers, clocks, and timers on one canvas.",
+          "Timeline animation — set entrance, display, and exit timing for each layer.",
+          "Broadcast compositing — use a transparent background to key graphics over live video.",
+        ],
+        image: "/assets/solutions/vivid-cg/editor.jpg",
+      },
+      {
+        code: "VIVID CG Playout",
+        title: "Rundown & Playout",
+        sub: "On-Air Operation",
+        desc: "Organize a show into blocks and slides, then run it on air from the same program you designed it in.",
+        points: [
+          "Rundown — group slides into blocks that follow the flow of the broadcast, with a transition for each slide.",
+          "Direct on-air control — operate playout with VIVID Playout, over a real-time two-way connection with status feedback.",
+          "Export & import — move work as files, and re-import and update it when requirements change.",
+        ],
+        image: "/assets/solutions/vivid-cg/rundown.jpg",
+      },
+      {
+        code: "VIVID CG Control",
+        title: "Dynamic Fields & External Control",
+        sub: "External Control API",
+        desc: "Change what is on screen without redesigning it. Automation programs and scripts can fill in fields and trigger playout.",
+        points: [
+          "REST API — update fields or trigger playout from automation programs and scripts.",
+          "Output address values — attach key-value pairs to the output address to set fields dynamically at playout.",
+        ],
+        image: "/assets/solutions/vivid-cg/fields.jpg",
+        wideGap: true,
+      },
+    ],
+  },
 ];
 
 /** 사이트 전반에 노출하는 솔루션 목록(hidden 제외). 숨김 처리의 단일 기준점. */
@@ -981,8 +1067,7 @@ export const SOLUTION_NAV = VISIBLE_SOLUTIONS.map((s) => ({
 
 /**
  * 헤더 내비게이션의 솔루션 탭 그룹(고객 요청 순서 그대로).
- * ids에 있지만 SOLUTIONS에 없거나 hidden인 항목은 자동으로 빠진다 —
- * 예: "vivid-cg"는 상세 데이터가 준비되면 SOLUTIONS에 추가하는 것만으로 메뉴에 나타난다.
+ * ids에 있지만 SOLUTIONS에도 COMING_SOON_SOLUTIONS에도 없거나 hidden인 항목은 자동으로 빠진다.
  */
 export const SOLUTION_NAV_GROUPS: { label: string; ids: string[] }[] = [
   {
@@ -999,9 +1084,7 @@ export const SOLUTION_NAV_GROUPS: { label: string; ids: string[] }[] = [
  * 출시 예정 솔루션 — 상세 페이지 없이 메뉴에 "Coming soon"으로만 노출한다(링크 없음).
  * 상세 데이터를 SOLUTIONS에 추가하면 그쪽이 우선되므로, 그때 여기서 지우면 된다.
  */
-export const COMING_SOON_SOLUTIONS: Record<string, { name: string; short: string }> = {
-  "vivid-cg": { name: "Vivid CG", short: "Character Generator" },
-};
+export const COMING_SOON_SOLUTIONS: Record<string, { name: string; short: string }> = {};
 
 /** 그룹 하나의 드롭다운 링크 목록(그룹 ids 순서 유지). */
 export function solutionNavFor(ids: string[]) {
