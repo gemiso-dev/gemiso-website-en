@@ -54,6 +54,7 @@ export const INQUIRY_SOLUTIONS: InquiryOption[] = [
   { label: "Content Archive — Stratos", value: "Content Archive — Stratos" },
   { label: "Content Distribution — Nexus", value: "Content Distribution — Nexus" },
   { label: "Live Production — Gemiso Live Studio", value: "Live Production — Gemiso Live Studio" },
+  { label: "Broadcast Graphics — Vivid CG", value: "Broadcast Graphics — Vivid CG" },
 ];
 
 /** 솔루션 도입 희망 시기 (단일 선택). */

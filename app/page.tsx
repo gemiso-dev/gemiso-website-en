@@ -85,6 +85,13 @@ const SOLUTIONS: {
       title: "Live Production",
       desc: "Turn one PC into an all-in-one live production studio - real-time video switching, clean recording, and multi-platform streaming.",
     },
+    {
+      num: "10",
+      tag: "VIVID CG",
+      slug: "vivid-cg",
+      title: "Broadcast Graphics",
+      desc: "Design and play out titles, overlays, and animated graphics from a web browser, with templates and external control.",
+    },
   ];
 
 const REASONS = [
