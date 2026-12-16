@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { COMPANY } from "@/components/site-config";
 import {
   INQUIRY_ENTRY,
   INQUIRY_FORM_ACTION,
+  INQUIRY_PRESETS,
   INQUIRY_REFERRALS,
   INQUIRY_SOLUTIONS,
   INQUIRY_TIMELINES,
@@ -23,6 +24,18 @@ export default function InquiryForm() {
   const [solutions, setSolutions] = useState<string[]>([]);
   const [timeline, setTimeline] = useState("");
   const [status, setStatus] = useState<Status>("idle");
+  const messageRef = useRef<HTMLTextAreaElement>(null);
+
+  // ?interest= 프리셋으로 관심 솔루션 · 문의 내용을 미리 채운다(정적 export라 마운트 후 URL을 읽음).
+  useEffect(() => {
+    const key = new URLSearchParams(window.location.search).get("interest");
+    const preset = key ? INQUIRY_PRESETS[key] : undefined;
+    if (!preset) return;
+    setSolutions(preset.solutions);
+    if (messageRef.current && !messageRef.current.value) {
+      messageRef.current.value = preset.message;
+    }
+  }, []);
 
   function toggleSolution(value: string) {
     setSolutions((prev) =>
@@ -200,6 +213,7 @@ export default function InquiryForm() {
           Message
         </label>
         <textarea
+          ref={messageRef}
           id="inq-message"
           name="message"
           className="inq-textarea"

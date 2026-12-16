@@ -57,6 +57,17 @@ export const INQUIRY_SOLUTIONS: InquiryOption[] = [
   { label: "Broadcast Graphics — Vivid CG", value: "Broadcast Graphics — Vivid CG" },
 ];
 
+/**
+ * URL `?interest=` 프리셋 — 다른 페이지에서 문의 폼을 미리 채워 열 때 쓴다.
+ * 예: /support/?interest=live-studio-trial#inquiry (Live Studio 30일 무료 체험 요청)
+ */
+export const INQUIRY_PRESETS: Record<string, { solutions: string[]; message: string }> = {
+  "live-studio-trial": {
+    solutions: ["Live Production — Gemiso Live Studio"],
+    message: "[Free 30-Day Trial Request] I would like to request a free 30-day trial of Gemiso Live Studio.",
+  },
+};
+
 /** 솔루션 도입 희망 시기 (단일 선택). */
 export const INQUIRY_TIMELINES: InquiryOption[] = [
   { label: "As soon as possible", value: "As soon as possible" },

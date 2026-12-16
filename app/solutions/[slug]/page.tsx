@@ -4,6 +4,10 @@ import { notFound } from "next/navigation";
 import JsonLd from "@/components/JsonLd";
 import LiveStudioDownloads from "@/components/LiveStudioDownloads";
 import LiveStudioGuide from "@/components/LiveStudioGuide";
+import {
+  LIVE_STUDIO_DOWNLOADS_ENABLED,
+  LIVE_STUDIO_TRIAL_HREF,
+} from "@/components/live-studio-releases-data";
 import { GUIDE } from "@/components/live-studio-guide-data";
 import Reveal from "@/components/Reveal";
 import SolutionClientsMarquee from "@/components/SolutionClientsMarquee";
@@ -90,11 +94,16 @@ export default async function SolutionPage({
                   <span>→</span>
                 </span>
               </Link>
-              {active.downloads && (
-                <a href="#download" className="gem-btn gem-btn--outline">
-                  Download
-                </a>
-              )}
+              {active.downloads &&
+                (LIVE_STUDIO_DOWNLOADS_ENABLED ? (
+                  <a href="#download" className="gem-btn gem-btn--outline">
+                    Download
+                  </a>
+                ) : (
+                  <Link href={LIVE_STUDIO_TRIAL_HREF} className="gem-btn gem-btn--outline">
+                    Free 30-Day Trial
+                  </Link>
+                ))}
               <p className="sol-hero__trust">{active.trust}</p>
             </div>
           </Reveal>
@@ -297,9 +306,11 @@ export default async function SolutionPage({
           <div className="gem-container">
             <Reveal className="sol-section__head">
               <div className="gem-eyebrow gem-eyebrow--mono">
-                <span>Download</span>
+                <span>{LIVE_STUDIO_DOWNLOADS_ENABLED ? "Download" : "Coming soon"}</span>
               </div>
-              <h2 className="gem-title">Download {active.name}</h2>
+              <h2 className="gem-title">
+                {LIVE_STUDIO_DOWNLOADS_ENABLED ? `Download ${active.name}` : `${active.name} Releases`}
+              </h2>
             </Reveal>
             <LiveStudioDownloads />
           </div>

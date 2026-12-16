@@ -5,6 +5,8 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import {
   fetchLiveStudioReleases,
+  LIVE_STUDIO_DOWNLOADS_ENABLED,
+  LIVE_STUDIO_TRIAL_HREF,
   type Release,
   type ReleasesResult,
   type ReleaseUpdateType,
@@ -171,13 +173,15 @@ export default function LiveStudioDownloads() {
   const loading = result === null;
   const releases = result?.releases ?? [];
   const closed = result?.status === "closed";
-  const canDownload = !closed;
+  const canDownload = LIVE_STUDIO_DOWNLOADS_ENABLED && !closed;
   const mainRelease = canDownload ? releases.find(isAvailable) : undefined;
   // 카드에 보여 줄 버전 — 다운로드 가능한 첫 버전, 없으면 최신 버전
   const featured = mainRelease ?? releases[0];
   const others = releases.filter((r) => r !== featured);
 
-  const mainLabel = loading
+  const mainLabel = !LIVE_STUDIO_DOWNLOADS_ENABLED
+    ? "Coming soon"
+    : loading
     ? "Loading…"
     : closed
       ? "Downloads temporarily unavailable"
@@ -212,7 +216,9 @@ export default function LiveStudioDownloads() {
               <p className="lsd-latest__lead">
                 {loading
                   ? "Checking for the latest release…"
-                  : "The first release is on its way. Download and release notes will appear here once it's available."}
+                  : LIVE_STUDIO_DOWNLOADS_ENABLED
+                    ? "The first release is on its way. Download and release notes will appear here once it's available."
+                    : "The first release is on its way. Release notes will appear here once it's available."}
               </p>
             </>
           )}
@@ -257,7 +263,7 @@ export default function LiveStudioDownloads() {
                     Release notes
                   </button>
                 )}
-                {canDownload && isAvailable(r) ? (
+                {!LIVE_STUDIO_DOWNLOADS_ENABLED ? null : canDownload && isAvailable(r) ? (
                   <a
                     href={r.downloadUrl!}
                     className="lsd-link lsd-link--download"
@@ -283,10 +289,18 @@ export default function LiveStudioDownloads() {
         </div>
       )}
 
-      <p className="lsd-note">
-        A license is required to run Gemiso Live Studio. After installing,{" "}
-        <Link href="/support/#inquiry">contact us</Link> to request your license.
-      </p>
+      {LIVE_STUDIO_DOWNLOADS_ENABLED ? (
+        <p className="lsd-note">
+          A license is required to run Gemiso Live Studio. After installing,{" "}
+          <Link href="/support/#inquiry">contact us</Link> to request your license.
+        </p>
+      ) : (
+        <p className="lsd-note">
+          <Link href={LIVE_STUDIO_TRIAL_HREF}>
+            For your Free 30 day trial please contact us
+          </Link>
+        </p>
+      )}
 
       {open && (
         <ReleaseNotesDialog

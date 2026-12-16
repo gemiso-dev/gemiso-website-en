@@ -10,6 +10,17 @@
  * - 26.1.0(첫 Gemiso Live Studio 설치 파일) 전까지 두 목록 모두 비어 있다 → 메인 버튼 "Coming soon".
  */
 
+/**
+ * 다운로드 공개 여부. 미국 시장용 사이트에서는 안정판 · 고객지원 체계가 갖춰질 때까지
+ * 설치 파일을 공개하지 않는다(Bora는 한국 시장에서 별도 운영).
+ * false면 모든 다운로드 버튼을 숨기고 "Coming soon" + 30일 무료 체험 문의 링크를 보여 준다.
+ * 공개 시점이 되면 true로 바꾼다.
+ */
+export const LIVE_STUDIO_DOWNLOADS_ENABLED = false;
+
+/** 30일 무료 체험 문의 — 문의 폼을 Live Studio · 체험 요청으로 미리 채워 연다. */
+export const LIVE_STUDIO_TRIAL_HREF = "/support/?interest=live-studio-trial#inquiry";
+
 const API_BASE = "https://bora.marchive.co.kr";
 export const LIVE_STUDIO_PRODUCT = "gemiso-live-studio";
 /** 목록 최대치(서버 기본 20 · 최대 100, product 필터 후 기준). */
