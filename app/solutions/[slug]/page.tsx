@@ -87,23 +87,31 @@ export default async function SolutionPage({
             <h1 className="sol-hero__title">{active.tagline}</h1>
             <p className="sol-hero__desc">{active.desc}</p>
             <div className="sol-hero__actions">
-              <Link href="/support/#inquiry" className="gem-btn gem-btn--primary">
-                Contact Us
-                <span className="gem-arrow-slide" aria-hidden="true">
-                  <span>→</span>
-                  <span>→</span>
-                </span>
-              </Link>
-              {active.downloads &&
-                (LIVE_STUDIO_DOWNLOADS_ENABLED ? (
-                  <a href="#download" className="gem-btn gem-btn--outline">
-                    Download
-                  </a>
-                ) : (
-                  <Link href={LIVE_STUDIO_TRIAL_HREF} className="gem-btn gem-btn--outline">
-                    Free 30-Day Trial
+              {/* 다운로드 비활성 시: Contact Us 대신 30일 무료 체험 문의를 메인 CTA로 노출 */}
+              {active.downloads && !LIVE_STUDIO_DOWNLOADS_ENABLED ? (
+                <Link href={LIVE_STUDIO_TRIAL_HREF} className="gem-btn gem-btn--primary">
+                  For your Free 30 day trial please contact us
+                  <span className="gem-arrow-slide" aria-hidden="true">
+                    <span>→</span>
+                    <span>→</span>
+                  </span>
+                </Link>
+              ) : (
+                <>
+                  <Link href="/support/#inquiry" className="gem-btn gem-btn--primary">
+                    Contact Us
+                    <span className="gem-arrow-slide" aria-hidden="true">
+                      <span>→</span>
+                      <span>→</span>
+                    </span>
                   </Link>
-                ))}
+                  {active.downloads && (
+                    <a href="#download" className="gem-btn gem-btn--outline">
+                      Download
+                    </a>
+                  )}
+                </>
+              )}
               <p className="sol-hero__trust">{active.trust}</p>
             </div>
           </Reveal>
