@@ -7,6 +7,8 @@
 - 변경 사항 확인이 필요하면 이미 떠 있는 서버(`http://localhost:3000`)를 사용한다.
 - 개발자가 띄운 서버를 임의로 중지하지 않는다. 서버 중지·재시작은 개발자가 명시적으로 요청할 때만 한다.
 
+- Pages Function(`functions/`) 로컬 실행용 `wrangler pages dev`도 **개발자 승인 후에만** 띄우고, **절대 3000번 포트를 쓰지 않는다**(dev 서버와 충돌). 비밀 값은 git에 올라가지 않는 `.dev.vars`에만 둔다.
+
 ## 빌드
 
 - **`npm run dev`가 동작 중일 때는 `npm run build`를 실행하지 말 것.** dev 서버와 `npm run build`가 같은 `.next` 폴더를 공유해, 빌드가 dev 서버 상태를 깨뜨려 500 오류를 일으킨다.

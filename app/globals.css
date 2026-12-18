@@ -4895,6 +4895,61 @@ a.sup-contact__cell:hover {
   text-decoration: underline;
 }
 
+/* 주소(선택) 펼침 버튼 + 주소 입력 묶음 */
+.inq-disclosure {
+  justify-content: flex-end;
+}
+.inq-disclosure__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  align-self: flex-start;
+  border: 1px dashed var(--gem-border);
+  background: transparent;
+  padding: 13px 14px;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--gem-muted);
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+.inq-disclosure__btn:hover,
+.inq-disclosure__btn[aria-expanded="true"] {
+  border-color: var(--gem-accent);
+  color: var(--gem-accent);
+}
+.inq-disclosure__btn:focus-visible {
+  outline: 2px solid var(--gem-accent);
+  outline-offset: 1px;
+}
+.inq-disclosure__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border: 1px solid currentColor;
+  font-size: 13px;
+  line-height: 1;
+}
+.inq-address {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px 20px;
+  padding: 20px;
+  border: 1px solid var(--gem-border);
+  background: var(--gem-surface);
+}
+.inq-address[hidden] {
+  display: none;
+}
+
+/* Turnstile 캡차 위젯 */
+.inq-turnstile {
+  min-height: 65px;
+}
+
 /* 접수 완료 패널 */
 .inq-done {
   border: 1px solid var(--gem-border);
@@ -4931,8 +4986,12 @@ a.sup-contact__cell:hover {
   .inq-grid {
     grid-template-columns: 1fr;
   }
-  .inq-form {
+  .inq-form,
+  .inq-address {
     grid-template-columns: 1fr;
+  }
+  .inq-address {
+    padding: 16px;
   }
 }
 
@@ -6475,6 +6534,28 @@ a.gem-dark .sup-contact__cell:hover,
 
 .gem-dark .inq-label {
   color: #e9e5f8;
+}
+
+.gem-dark .inq-disclosure__btn {
+  border-color: rgba(255, 255, 255, 0.16);
+  border-radius: 10px;
+  color: var(--gem-muted);
+}
+
+.gem-dark .inq-disclosure__btn:hover,
+.gem-dark .inq-disclosure__btn[aria-expanded="true"] {
+  border-color: #a78bfa;
+  color: #ffffff;
+}
+
+.gem-dark .inq-disclosure__icon {
+  border-radius: 4px;
+}
+
+.gem-dark .inq-address {
+  background: rgba(255, 255, 255, 0.02);
+  border-color: rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
 }
 
 .gem-dark .inq-title {
