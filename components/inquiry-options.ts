@@ -61,7 +61,7 @@ export const INQUIRY_SOLUTIONS: InquiryOption[] = [
   { label: "Broadcast Graphics — Vivid CG", value: "Broadcast Graphics — Vivid CG" },
 ];
 
-/** 솔루션 도입 희망 시기 (단일 선택). Zoho `Timeline`. */
+/** 솔루션 도입 희망 시기 (단일 선택). Zoho `TimeLine`. */
 export const INQUIRY_TIMELINES: InquiryOption[] = [
   { label: "As soon as possible", value: "As soon as possible" },
   { label: "Within 1 month", value: "Within 1 month" },

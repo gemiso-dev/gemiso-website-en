@@ -128,7 +128,7 @@ export function toZohoLead(input: InquiryPayload): Record<string, unknown> {
     Zip_Code: input.address?.zip,
     Country: input.address?.country,
     Solutions_of_Interest: input.solutions.length ? input.solutions : undefined,
-    Timeline: input.timeline,
+    TimeLine: input.timeline,
     Inquiry_Type: input.inquiryType,
     Description: description,
   };
