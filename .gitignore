@@ -21,6 +21,9 @@ pnpm-debug.log*
 # local env files
 .env
 .env*.local
+# Cloudflare Pages Functions 로컬 비밀 값 (wrangler pages dev)
+.dev.vars
+.wrangler/
 
 # typescript
 *.tsbuildinfo

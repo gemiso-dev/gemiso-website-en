@@ -1,0 +1,11 @@
+# Cloudflare Pages Functions — local secrets for `wrangler pages dev`.
+# Copy to .dev.vars (git-ignored) and fill in. Never commit real values.
+# Use a TEST Zoho account here, never the client's live CRM.
+ZOHO_CLIENT_ID=
+ZOHO_CLIENT_SECRET=
+ZOHO_REFRESH_TOKEN=
+ZOHO_ACCOUNTS_URL=https://accounts.zoho.com
+ZOHO_API_DOMAIN=https://www.zohoapis.com
+# Leave empty to skip captcha verification locally.
+TURNSTILE_SECRET_KEY=
+ALLOWED_ORIGINS=http://localhost:3000
