@@ -6558,6 +6558,27 @@ a.gem-dark .sup-contact__cell:hover,
   border-radius: 12px;
 }
 
+/* 접수 완료 패널 — 라이트 테마의 흰 배경 위로 밝은 글자가 묻히지 않게 */
+.gem-dark .inq-done {
+  background: var(--gem-elevated);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 3px solid var(--gem-accent-strong);
+  border-radius: 16px;
+}
+
+.gem-dark .inq-done__mark {
+  border-radius: 10px;
+  box-shadow: 0 0 16px rgba(139, 92, 246, 0.45);
+}
+
+.gem-dark .inq-done__title {
+  color: #ffffff;
+}
+
+.gem-dark .inq-done__desc {
+  color: var(--gem-muted);
+}
+
 .gem-dark .inq-title {
   color: #ffffff;
 }
