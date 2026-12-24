@@ -1,4 +1,4 @@
-import type { InquiryPayload } from "../../components/inquiry-options";
+import { formatAddress, type InquiryPayload } from "../../components/inquiry-options";
 import { UPSTREAM_TIMEOUT_MS, type Env, type TargetOutcome } from "./types";
 
 const DEFAULT_ACCOUNTS_URL = "https://accounts.zoho.com";
@@ -138,67 +138,146 @@ export function toZohoLead(input: InquiryPayload): Record<string, unknown> {
   return lead;
 }
 
-/* ------------------------------------------------------------- upsert */
+/* ------------------------------------------------------------- API 호출 공통 */
 
-type UpsertResponse = {
+/**
+ * 인증 헤더를 붙여 Zoho CRM API를 호출한다. 401 / INVALID_TOKEN이면
+ * 캐시된 토큰을 버리고 1회만 갱신·재시도한다. 204(검색 결과 없음)는 body=null.
+ */
+async function zohoFetch(
+  env: Env,
+  step: string,
+  path: string,
+  init: { method: "GET" | "POST"; body?: unknown },
+): Promise<{ status: number; body: ZohoResponse | null }> {
+  const api = (env.ZOHO_API_DOMAIN || DEFAULT_API_DOMAIN).replace(/\/+$/, "");
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const token = await getAccessToken(env);
+    let res: Response;
+    try {
+      res = await fetch(`${api}${path}`, {
+        method: init.method,
+        headers: {
+          Authorization: `Zoho-oauthtoken ${token}`,
+          ...(init.body ? { "Content-Type": "application/json" } : {}),
+        },
+        body: init.body ? JSON.stringify(init.body) : undefined,
+        signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
+      });
+    } catch (err) {
+      throw new ZohoError(`${step}_${networkCode(err)}`);
+    }
+    if (res.status === 204) return { status: 204, body: null };
+
+    const body = (await res.json().catch(() => ({}))) as ZohoResponse;
+    const code = body.data?.[0]?.code ?? body.code;
+    if ((res.status === 401 || code === "INVALID_TOKEN") && attempt === 0) {
+      await dropCachedToken(env);
+      continue;
+    }
+    return { status: res.status, body };
+  }
+  throw new ZohoError(`${step}_INVALID_TOKEN`, 401);
+}
+
+type ZohoResponse = {
   code?: string;
   data?: Array<{
+    id?: string;
     code?: string;
-    action?: "insert" | "update";
     details?: { id?: string };
     status?: string;
   }>;
 };
 
-/** Leads upsert (중복 판정: Email). 토큰 만료 시 1회 갱신 후 재시도. */
-export async function upsertLead(
+/** 쓰기 응답(insert·note)에서 성공 여부 확인 후 생성된 id를 돌려준다. */
+function expectSuccess(step: string, r: { status: number; body: ZohoResponse | null }): string {
+  const row = r.body?.data?.[0];
+  if (r.status >= 200 && r.status < 300 && row?.code === "SUCCESS") {
+    return row.details?.id ?? "";
+  }
+  throw new ZohoError(`${step}_${row?.code ?? r.body?.code ?? "unknown"}`, r.status);
+}
+
+/* ------------------------------------------------------------- 리드 처리 */
+
+/** 이메일로 기존 리드(미전환)를 찾는다. 없으면 null. */
+export async function findLeadByEmail(env: Env, email: string): Promise<string | null> {
+  const r = await zohoFetch(env, "search", `/crm/v8/Leads/search?email=${encodeURIComponent(email)}`, {
+    method: "GET",
+  });
+  if (r.status === 204) return null;
+  if (r.status >= 200 && r.status < 300) return r.body?.data?.[0]?.id ?? null;
+  throw new ZohoError(`search_${r.body?.code ?? "unknown"}`, r.status);
+}
+
+/** 새 문의 내용 전체를 노트 본문으로 — 기존 리드의 필드는 건드리지 않는다. */
+export function toInquiryNote(input: InquiryPayload): { title: string; content: string } {
+  const address = formatAddress(input.address);
+  const lines = [
+    `Name: ${input.firstName} ${input.lastName}`,
+    `Company: ${input.company}`,
+    `Email: ${input.email}`,
+    input.phone && `Phone: ${input.phone}`,
+    address && `Address: ${address}`,
+    input.solutions.length > 0 && `Solutions of Interest: ${input.solutions.join(", ")}`,
+    input.timeline && `Timeline: ${input.timeline}`,
+    `Inquiry Type: ${input.inquiryType}`,
+    input.referral && `How did you hear about us: ${input.referral}`,
+  ].filter(Boolean);
+  const content = [lines.join("\n"), input.message, "Source: gemiso.com Contact form"]
+    .filter(Boolean)
+    .join("\n\n");
+  return { title: `New website inquiry (${input.inquiryType})`, content };
+}
+
+async function addNoteToLead(env: Env, leadId: string, input: InquiryPayload): Promise<string> {
+  const note = toInquiryNote(input);
+  const r = await zohoFetch(env, "note", "/crm/v8/Notes", {
+    method: "POST",
+    body: {
+      data: [
+        {
+          Note_Title: note.title,
+          Note_Content: note.content,
+          Parent_Id: { module: { api_name: "Leads" }, id: leadId },
+        },
+      ],
+    },
+  });
+  return expectSuccess("note", r);
+}
+
+async function insertLead(env: Env, input: InquiryPayload): Promise<string> {
+  const r = await zohoFetch(env, "insert", "/crm/v8/Leads", {
+    method: "POST",
+    body: { data: [toZohoLead(input)] },
+  });
+  return expectSuccess("insert", r);
+}
+
+/**
+ * 이메일이 같은 리드가 있으면 그 리드에 노트로 문의를 추가하고(덮어쓰지 않음),
+ * 없으면 새 리드를 만든다.
+ * 참고: Zoho 검색 색인은 약간 늦을 수 있어, 같은 이메일로 몇 초 안에 연달아
+ * 제출하면 드물게 리드가 2개 생길 수 있다(덮어쓰기는 일어나지 않음).
+ */
+export async function submitToZoho(
   env: Env,
   input: InquiryPayload,
-): Promise<{ action: string; id: string }> {
-  const api = (env.ZOHO_API_DOMAIN || DEFAULT_API_DOMAIN).replace(/\/+$/, "");
-  const body = JSON.stringify({
-    data: [toZohoLead(input)],
-    duplicate_check_fields: ["Email"],
-  });
-
-  for (let attempt = 0; attempt < 2; attempt++) {
-    const token = await getAccessToken(env);
-    let res: Response;
-    try {
-      res = await fetch(`${api}/crm/v8/Leads/upsert`, {
-        method: "POST",
-        headers: {
-          Authorization: `Zoho-oauthtoken ${token}`,
-          "Content-Type": "application/json",
-        },
-        body,
-        signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
-      });
-    } catch (err) {
-      throw new ZohoError(`upsert_${networkCode(err)}`);
-    }
-
-    const data = (await res.json().catch(() => ({}))) as UpsertResponse;
-    const row = data.data?.[0];
-    const code = row?.code ?? data.code ?? "unknown";
-
-    if ((res.status === 401 || code === "INVALID_TOKEN") && attempt === 0) {
-      await dropCachedToken(env);
-      continue;
-    }
-    if (res.ok && row?.code === "SUCCESS") {
-      return { action: row.action ?? "unknown", id: row.details?.id ?? "" };
-    }
-    throw new ZohoError(code, res.status);
+): Promise<{ action: "insert" | "note"; id: string }> {
+  const existing = await findLeadByEmail(env, input.email);
+  if (existing) {
+    return { action: "note", id: await addNoteToLead(env, existing, input) };
   }
-  throw new ZohoError("INVALID_TOKEN", 401);
+  return { action: "insert", id: await insertLead(env, input) };
 }
 
 /** 핸들러용 래퍼 — 예외 대신 결과 객체로. */
 export async function sendToZoho(env: Env, input: InquiryPayload): Promise<TargetOutcome> {
   if (!isZohoConfigured(env)) return { status: "skipped", code: "zoho_not_configured" };
   try {
-    const { action } = await upsertLead(env, input);
+    const { action } = await submitToZoho(env, input);
     return { status: "ok", detail: action };
   } catch (err) {
     if (err instanceof ZohoError) {

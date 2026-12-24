@@ -2,7 +2,8 @@
  * 문의 폼 데이터 — 고객지원 페이지(/support) 문의 폼의 화면용 데이터.
  *
  * 제출 흐름: 브라우저 → POST /api/inquiry (Cloudflare Pages Function,
- * functions/api/inquiry.ts) → Zoho CRM(Leads upsert, 주) + 구글폼(백업)에 병렬 전송.
+ * functions/api/inquiry.ts) → Zoho CRM(주) + 구글폼(백업)에 병렬 전송.
+ * Zoho: 같은 이메일의 리드가 있으면 노트로 추가(덮어쓰지 않음), 없으면 새 리드 생성.
  *
  * 옵션 목록·구글폼 entry ID·길이 제한은 서버 검증과 공유해야 하므로
  * components/inquiry-options.ts 에 단일 소스로 두고 여기서 다시 내보낸다.
